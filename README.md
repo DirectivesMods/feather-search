@@ -2,6 +2,8 @@
 
 Minecraft 1.8.9 source in [Feather](https://github.com/OrnitheMC/feather) names, for people writing [Ornithe](https://ornithemc.net) mods who still think in MCP.
 
+To edit, build, or run the game, use [feather-919](https://github.com/DirectivesMods/feather-919).
+
 **[directivesmods.github.io/feather-search](https://directivesmods.github.io/feather-search/)**
 
 ![Searching for thePlayer, with each result's Feather and MCP names side by side](.github/search.png)
