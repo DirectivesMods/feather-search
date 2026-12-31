@@ -1,0 +1,21 @@
+{
+  "name": "feather-919",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@run-slicer/vf": "^0.7.0-1.12.0",
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
