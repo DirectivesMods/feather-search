@@ -2,6 +2,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "./style.css";
 import type { Library, Namespace, Symbol } from "./core/library.ts";
 import { Search } from "./core/search.ts";
+import type { Unpicker } from "./core/unpick.ts";
 import { load } from "./data.ts";
 import { Decompiler } from "./decompiler.ts";
 import type { Source } from "./decompiler.worker.ts";
@@ -78,8 +79,8 @@ function setNamespace(value: Namespace) {
   refresh();
 }
 
-function start(library: Library, feather: string) {
-  const decompiler = new Decompiler(library);
+function start(library: Library, unpicker: Unpicker, feather: string) {
+  const decompiler = new Decompiler(library, unpicker);
   const sources = new Map<string, Promise<Source>>();
   const tree = new Tree(library, open);
   const panel = new Panel(library, open);
@@ -145,7 +146,7 @@ function start(library: Library, feather: string) {
     const label = (text?: string) => downloads.forEach(({ label, button }) => (button.textContent = text ?? label));
     downloads.forEach(({ button }) => (button.disabled = true));
     try {
-      const project = await exportProject(library, names, (done) => label(`Decompiling ${Math.floor(done * 100)}%`));
+      const project = await exportProject(library, unpicker, feather, names, (done) => label(`Decompiling ${Math.floor(done * 100)}%`));
       const url = URL.createObjectURL(project);
       h("a", { href: url, download: `minecraft-1.8.9-${names}.zip` }).click();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -181,9 +182,9 @@ const query = new URLSearchParams(location.search).get("q");
 if (query) box.query(query);
 
 try {
-  const { library, feather } = await load(progress);
+  const { library, unpicker, feather } = await load(progress);
   document.body.classList.remove("opening");
-  start(library, feather);
+  start(library, unpicker, feather);
   document.body.classList.add("loaded");
 } catch (error) {
   status.textContent = `Couldn't load Minecraft 1.8.9. ${(error as Error).message}`;

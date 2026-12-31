@@ -1,4 +1,5 @@
 import type { Library, Namespace } from "./core/library.ts";
+import type { Unpicker } from "./core/unpick.ts";
 import type { Reply, Request, Source } from "./decompiler.worker.ts";
 
 export class Decompiler {
@@ -7,7 +8,10 @@ export class Decompiler {
   private namespaces: Namespace[] = [];
   private nextId = 0;
 
-  constructor(private readonly library: Library) {
+  constructor(
+    private readonly library: Library,
+    private readonly unpicker: Unpicker,
+  ) {
     this.worker.onmessage = ({ data }: MessageEvent<Reply>) => {
       if (data.type === "read") {
         this.worker.postMessage({ type: "class", name: data.name, bytes: library.classBytes(this.namespaces[0], data.name) } satisfies Request);
@@ -25,7 +29,8 @@ export class Decompiler {
     const id = this.nextId++;
     this.namespaces.push(namespace);
     this.worker.postMessage({ type: "decompile", id, names: this.library.withNested(namespace, name) } satisfies Request);
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
+    const source = new Promise<Source>((resolve, reject) => this.pending.set(id, { resolve, reject }));
+    return source.then((source) => this.unpicker.unpick(namespace, source));
   }
 
   close() {

@@ -1,5 +1,6 @@
 import { decompile } from "@run-slicer/vf";
 import type { Kind } from "./core/library.ts";
+import type { Constant } from "./core/unpick.ts";
 
 export interface Token {
   kind: Kind;
@@ -14,6 +15,7 @@ export interface Token {
 export interface Source {
   code: string;
   tokens: Token[];
+  constants: Constant[];
 }
 
 export type Request = { type: "decompile"; id: number; names: string[] } | { type: "class"; name: string; bytes: Uint8Array | null };
@@ -55,7 +57,7 @@ async function run(id: number, names: string[]) {
     const code = result[names[0]];
     if (!code) throw new Error("Vineflower returned nothing");
     tokens.sort((a, b) => a.start - b.start);
-    send({ type: "done", id, source: { code, tokens } });
+    send({ type: "done", id, source: { code, tokens, constants: [] } });
   } catch (error) {
     send({ type: "failed", id, message: String(error) });
   }

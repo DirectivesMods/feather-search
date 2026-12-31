@@ -8,6 +8,7 @@ Minecraft 1.8.9 source in [Feather](https://github.com/OrnitheMC/feather) names,
 
 - **Search** by Feather, MCP or SRG name, or put text in quotes to find it in the code.
 - **Read** any class in Feather or MCP names. Click a name to see where it's declared and what uses it.
+- **Constants** get names, ie: `770` reads `GL11.GL_SRC_ALPHA`. Hover for the number.
 - **Copy** Mixin targets and access widener lines straight into your mod.
 - **Download** the whole game as an IntelliJ project, with the MCP names in its Javadoc. It's for reading and searching, so it doesn't build.
 

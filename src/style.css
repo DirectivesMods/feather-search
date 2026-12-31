@@ -529,6 +529,7 @@ body:not(.reading) :is(.tree, .code, .panel, .menu) {
 }
 
 .code .number,
+.code .constant,
 .code .annotation {
   color: var(--number);
 }

@@ -28,15 +28,19 @@ export class CodeView {
     this.element.replaceChildren(h("p", { className: "message" }, text));
   }
 
-  show(library: Library, namespace: Namespace, { code, tokens }: Source) {
+  show(library: Library, namespace: Namespace, { code, tokens, constants }: Source) {
     const docs = new Map<number, string>();
     let html = "";
     let last = 0;
-    for (const token of tokens) {
+    for (const token of [...tokens, ...constants].sort((a, b) => a.start - b.start)) {
       if (token.start < last) continue;
       html += highlight(code.slice(last, token.start));
       last = token.start + token.length;
       const text = escapeHtml(code.slice(token.start, last));
+      if ("value" in token) {
+        html += `<span class="constant" data-value="${token.value}">${text}</span>`;
+        continue;
+      }
       const symbol = resolveToken(library, namespace, token);
       if (!symbol) {
         html += `<span class="${token.kind}">${text}</span>`;

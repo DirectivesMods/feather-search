@@ -1,6 +1,8 @@
 import { unzip, type Unzipped } from "fflate";
+import { readConstants } from "./core/classfile.ts";
 import { Library } from "./core/library.ts";
 import { parseMcp, parseTiny } from "./core/mappings.ts";
+import { Unpicker } from "./core/unpick.ts";
 
 const jarUrl = "https://piston-data.mojang.com/v1/objects/3870888a6c3d349d3771a3e9d16c9bf5e076b908/client.jar";
 const jarSize = 8461484;
@@ -34,6 +36,16 @@ function extract(archive: Uint8Array, wanted: (name: string) => boolean): Promis
   });
 }
 
+async function featherConstants(url: string): Promise<Record<string, Record<string, number>>> {
+  try {
+    const classes = await extract(await download(url), (name) => name.endsWith(".class"));
+    return Object.fromEntries(Object.entries(classes).map(([name, bytes]) => [name.replace(".class", ""), readConstants(bytes)]));
+  } catch (error) {
+    console.warn("Feather's constants didn't load, so some numbers won't have names", error);
+    return {};
+  }
+}
+
 async function latestFeather(): Promise<string> {
   try {
     const builds: { version: string; build: number }[] = await (await fetch(featherBuilds)).json();
@@ -48,9 +60,11 @@ async function latestFeather(): Promise<string> {
 export async function load(onProgress: (fraction: number) => void) {
   const feather = await latestFeather();
   const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
-  const [jar, names, srg, csv] = await Promise.all([
+  const featherJar = `${featherMaven}/${feather}/feather-gen2-${feather}`;
+  const [jar, names, constants, srg, csv] = await Promise.all([
     download(jarUrl, (bytes) => onProgress(bytes / jarSize)).then((bytes) => extract(bytes, (name) => name.endsWith(".class"))),
-    download(`${featherMaven}/${feather}/feather-gen2-${feather}-mergedv2.jar`).then((bytes) => extract(bytes, (name) => name === "mappings/mappings.tiny")),
+    download(`${featherJar}-mergedv2.jar`).then((bytes) => extract(bytes, (name) => name === "mappings/mappings.tiny" || name === "extras/definitions.unpick")),
+    featherConstants(`${featherJar}-constants.jar`),
     download(`${forgeMaven}/mcp/1.8.9/mcp-1.8.9-srg.zip`).then((bytes) => extract(bytes, (name) => name.startsWith("joined."))),
     download(`${forgeMaven}/mcp_stable/22-1.8.9/mcp_stable-22-1.8.9.zip`).then((bytes) => extract(bytes, (name) => name.endsWith(".csv"))),
   ]);
@@ -64,5 +78,7 @@ export async function load(onProgress: (fraction: number) => void) {
       params: text(csv["params.csv"]),
     }),
   });
-  return { library, feather };
+  const definitions = names["extras/definitions.unpick"];
+  const unpicker = new Unpicker(library, definitions ? text(definitions) : "", constants);
+  return { library, unpicker, feather };
 }

@@ -43,6 +43,7 @@ export interface Remapper {
 
 const enum Tag {
   Utf8 = 1,
+  Integer = 3,
   Long = 5,
   Double = 6,
   Class = 7,
@@ -202,6 +203,22 @@ export function readClass(bytes: Uint8Array): ClassInfo {
     });
   }
   return info;
+}
+
+export function readConstants(bytes: Uint8Array): Record<string, number> {
+  const r = new ClassReader(bytes);
+  const constants: Record<string, number> = {};
+  let pos = r.bodyStart + 8 + 2 * r.u2(r.bodyStart + 6);
+  const count = r.u2(pos);
+  pos += 2;
+  for (let i = 0; i < count; i++) {
+    const field = r.utf8(r.u2(pos + 2));
+    pos = r.attributes(pos + 6, (name, start) => {
+      const index = r.u2(start);
+      if (name === "ConstantValue" && r.tags[index] === Tag.Integer) constants[field] = r.view.getInt32(r.offsets[index]);
+    });
+  }
+  return constants;
 }
 
 export function mapTypes(signature: string, map: (name: string) => string): string {
