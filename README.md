@@ -1,8 +1,8 @@
-# feather-919
+# feather-search
 
 Minecraft 1.8.9 source in [Feather](https://github.com/OrnitheMC/feather) names, for people writing [Ornithe](https://ornithemc.net) mods who still think in MCP.
 
-**[directivesmods.github.io/feather-919](https://directivesmods.github.io/feather-919/)**
+**[directivesmods.github.io/feather-search](https://directivesmods.github.io/feather-search/)**
 
 ![Searching for thePlayer, with each result's Feather and MCP names side by side](.github/search.png)
 
@@ -31,6 +31,6 @@ npm run dev
 - [JetBrains Mono](https://www.jetbrains.com/lp/mono/) and [fflate](https://github.com/101arrowz/fflate)
 - Inspired by [mcsrc](https://github.com/FabricMC/mcsrc) and [MCP-919](https://github.com/Marcelektro/MCP-919)
 
-Everything the site ships is listed with its license in [licenses.txt](https://directivesmods.github.io/feather-919/licenses.txt).
+Everything the site ships is listed with its license in [licenses.txt](https://directivesmods.github.io/feather-search/licenses.txt).
 
 Not affiliated with Mojang or Microsoft.

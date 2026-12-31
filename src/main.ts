@@ -45,11 +45,11 @@ app.append(
     "header",
     { className: "top" },
     menu,
-    h("a", { href: "#/", className: "home" }, h("img", { src: "./icon.svg", alt: "" }), "feather-919"),
+    h("a", { href: "#/", className: "home" }, h("img", { src: "./icon.svg", alt: "" }), "feather-search"),
     box.element,
     h("div", { className: "names", title: "Which names to show the code in" }, ...toggles.map(({ button }) => button)),
     downloads[0].button,
-    h("a", { href: "https://github.com/DirectivesMods/feather-919", className: "github" }, "GitHub"),
+    h("a", { href: "https://github.com/DirectivesMods/feather-search", className: "github" }, "GitHub"),
   ),
   bar,
   intro,
@@ -95,13 +95,13 @@ function start(library: Library, unpicker: Unpicker, feather: string) {
     document.body.classList.remove("browsing");
     if (!symbol) {
       shown = "";
-      document.title = "feather-919";
+      document.title = "feather-search";
       return;
     }
     const name = topLevel(library.className(namespace, symbol.owner));
     const top = library.findClass(namespace, name)!;
     const title = shortClass(name);
-    document.title = `${symbol.kind === "class" ? title : `${title}.${memberName(library, namespace, symbol)}`} · feather-919`;
+    document.title = `${symbol.kind === "class" ? title : `${title}.${memberName(library, namespace, symbol)}`} · feather-search`;
     tree.reveal(top, namespace);
     panel.show(focus ?? symbol, namespace, focus ? library.calledThrough(focus.id, symbol.id) : through);
 
